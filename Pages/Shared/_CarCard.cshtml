@@ -1,0 +1,25 @@
+@model Car
+<div class="card h-100 car-card @(Model.IsNew ? "car-new" : "")">
+    <div class="card-body">
+        <h2 class="h5 card-title mb-1">
+            @Model.Brand?.Name @Model.Model
+            @if (Model.IsNew)
+            {
+                <span class="badge text-bg-danger ms-1">Новинка</span>
+            }
+        </h2>
+        <p class="card-subtitle text-muted small mb-2">@Model.Year р. · @Model.Color · @Model.FuelType</p>
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="card-text small">@Model.Description</p>
+        }
+        <p class="mb-0">
+            <span class="price">@Model.Price.Uah()</span>
+            <span class="text-muted small ms-2">@Model.Mileage.ToString("#,0").Replace(",", " ") км</span>
+        </p>
+    </div>
+    <div class="card-footer bg-transparent border-0 pt-0 d-flex gap-2">
+        <a asp-page="/Cars/Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+        <a asp-page="/Compare/Index" asp-route-car1="@Model.Id" class="btn btn-sm btn-outline-secondary">Порівняти</a>
+    </div>
+</div>

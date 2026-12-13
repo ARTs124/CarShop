@@ -1,0 +1,47 @@
+@page "{id:int}"
+@model CarShop.Pages.Cars.DetailsModel
+@{
+    var c = Model.Car;
+    ViewData["Title"] = $"{c.Brand?.Name} {c.Model}";
+}
+<h1 class="h3">
+    @c.Brand?.Name @c.Model
+    @if (c.IsNew)
+    {
+        <span class="badge text-bg-danger ms-1">Новинка</span>
+    }
+    @if (!c.IsAvailable)
+    {
+        <span class="badge text-bg-secondary ms-1">Продано</span>
+    }
+</h1>
+<div class="row">
+    <div class="col-lg-8">
+        <dl class="row bg-white rounded p-3 shadow-sm">
+            <dt class="col-sm-4">Марка</dt>
+            <dd class="col-sm-8"><a asp-page="/Brands/Details" asp-route-id="@c.BrandId">@c.Brand?.Name</a></dd>
+            <dt class="col-sm-4">Модель</dt><dd class="col-sm-8">@c.Model</dd>
+            <dt class="col-sm-4">Рік випуску</dt><dd class="col-sm-8">@c.Year</dd>
+            <dt class="col-sm-4">Ціна</dt><dd class="col-sm-8 price fs-5">@c.Price.Uah()</dd>
+            <dt class="col-sm-4">Колір</dt><dd class="col-sm-8">@c.Color</dd>
+            <dt class="col-sm-4">VIN-код</dt><dd class="col-sm-8"><code>@c.Vin</code></dd>
+            <dt class="col-sm-4">Пробіг</dt><dd class="col-sm-8">@c.Mileage.ToString("#,0").Replace(",", " ") км</dd>
+            <dt class="col-sm-4">Пальне</dt><dd class="col-sm-8">@c.FuelType</dd>
+            <dt class="col-sm-4">Опис</dt><dd class="col-sm-8">@(c.Description ?? "—")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+    <a asp-page="Index" class="btn btn-secondary">До списку</a>
+    <a asp-page="/Compare/Index" asp-route-car1="@c.Id" class="btn btn-outline-dark">Порівняти з іншим</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <form method="post" asp-page-handler="Discount" asp-route-id="@c.Id"
+              data-confirm="Знизити ціну на @Model.DiscountPercent %?">
+            <button type="submit" class="btn btn-warning">Знижка −@Model.DiscountPercent %</button>
+        </form>
+        <a asp-page="Edit" asp-route-id="@c.Id" class="btn btn-outline-primary">Редагувати</a>
+        <a asp-page="Delete" asp-route-id="@c.Id" class="btn btn-outline-danger">Видалити</a>
+    }
+</div>

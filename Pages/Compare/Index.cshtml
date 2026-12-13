@@ -1,0 +1,58 @@
+@page
+@model CarShop.Pages.Compare.IndexModel
+@{
+    ViewData["Title"] = "Порівняння автомобілів";
+}
+<h1 class="h3">Порівняння автомобілів</h1>
+<p class="text-muted">Оберіть два різні автомобілі. Краще значення кожної характеристики виділено зеленим.</p>
+
+<form method="get" class="row g-2 mb-4" novalidate>
+    <div class="col-12 col-md-5">
+        <select asp-for="Car1" asp-items="Model.CarOptions" class="form-select" aria-label="Перший автомобіль">
+            <option value="">— перший автомобіль —</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-5">
+        <select asp-for="Car2" asp-items="Model.CarOptions2" class="form-select" aria-label="Другий автомобіль">
+            <option value="">— другий автомобіль —</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Порівняти</button>
+    </div>
+</form>
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+@if (Model.Left != null && Model.Right != null)
+{
+    var l = Model.Left; var r = Model.Right;
+    <div class="table-responsive">
+        <table class="table bg-white compare-table align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:24%">Характеристика</th>
+                    <th><a asp-page="/Cars/Details" asp-route-id="@l.Id">@l.Brand?.Name @l.Model</a></th>
+                    <th><a asp-page="/Cars/Details" asp-route-id="@r.Id">@r.Brand?.Name @r.Model</a></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <th class="fw-normal text-muted">@row.Name</th>
+                        <td class="@(row.Winner == 1 ? "better" : "")">@row.Left</td>
+                        <td class="@(row.Winner == 2 ? "better" : "")">@row.Right</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">
+        Різниця в ціні: <strong>@Math.Abs(l.Price - r.Price).Uah()</strong>.
+        Посилання на це порівняння можна надіслати: параметри зберігаються в адресі сторінки.
+    </p>
+}

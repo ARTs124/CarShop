@@ -1,0 +1,39 @@
+@page "{id:int}"
+@model CarShop.Pages.Brands.DetailsModel
+@{
+    ViewData["Title"] = Model.Brand.Name;
+    var d = Model.Brand;
+}
+<h1 class="h3">@d.Name</h1>
+<dl class="row bg-white rounded p-3 shadow-sm">
+    <dt class="col-sm-3">Країна</dt><dd class="col-sm-9">@(d.Country ?? "—")</dd>
+    <dt class="col-sm-3">Рік заснування</dt><dd class="col-sm-9">@(d.FoundedYear?.ToString() ?? "—")</dd>
+    <dt class="col-sm-3">Вебсайт</dt>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrEmpty(d.Website))
+        {
+            <a href="@d.Website" target="_blank" rel="noopener noreferrer">@d.Website</a>
+        }
+        else { <text>—</text> }
+    </dd>
+</dl>
+<h2 class="h5">Автомобілі марки в салоні (@d.Cars.Count)</h2>
+@if (d.Cars.Count == 0)
+{
+    <p class="text-muted">Записів немає.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+        @foreach (var c in d.Cars)
+        {
+            c.Brand = d;
+            <div class="col"><partial name="_CarCard" model="c" /></div>
+        }
+    </div>
+}
+<a asp-page="Index" class="btn btn-secondary">До списку марок</a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-page="Edit" asp-route-id="@d.Id" class="btn btn-outline-primary">Редагувати</a>
+}

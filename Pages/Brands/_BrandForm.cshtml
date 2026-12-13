@@ -1,0 +1,23 @@
+@model Brand
+<div class="row g-3">
+    <div class="col-12 col-md-6">
+        <label asp-for="Name" class="form-label required"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="Country" class="form-label"></label>
+        <input asp-for="Country" class="form-control" />
+        <span asp-validation-for="Country" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-md-8">
+        <label asp-for="Website" class="form-label"></label>
+        <input asp-for="Website" class="form-control" placeholder="https://" />
+        <span asp-validation-for="Website" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-md-4">
+        <label asp-for="FoundedYear" class="form-label"></label>
+        <input asp-for="FoundedYear" class="form-control" />
+        <span asp-validation-for="FoundedYear" class="text-danger"></span>
+    </div>
+</div>

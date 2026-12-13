@@ -1,0 +1,20 @@
+@page "{id:int}"
+@model CarShop.Pages.Cars.DeleteModel
+@{
+    ViewData["Title"] = "Видалення автомобіля";
+    var c = Model.Car;
+}
+<h1 class="h3 text-danger">Видалити автомобіль?</h1>
+<div class="alert alert-warning">Запис буде остаточно видалено з каталогу автосалону.</div>
+<dl class="row bg-white rounded p-3 shadow-sm">
+    <dt class="col-sm-3">Марка, модель</dt><dd class="col-sm-9">@c.Brand?.Name @c.Model</dd>
+    <dt class="col-sm-3">Рік випуску</dt><dd class="col-sm-9">@c.Year</dd>
+    <dt class="col-sm-3">Ціна</dt><dd class="col-sm-9">@c.Price.Uah()</dd>
+    <dt class="col-sm-3">Колір</dt><dd class="col-sm-9">@c.Color</dd>
+    <dt class="col-sm-3">VIN-код</dt><dd class="col-sm-9"><code>@c.Vin</code></dd>
+</dl>
+<form method="post" data-confirm="Видалити автомобіль «@c.Brand?.Name @c.Model»?">
+    <input type="hidden" asp-for="RowVersion" />
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-page="Details" asp-route-id="@c.Id" class="btn btn-link">Скасувати</a>
+</form>

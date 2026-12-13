@@ -1,0 +1,52 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Головна";
+}
+<section class="hero">
+    <h1 class="display-6 fw-bold">Автосалон CarShop</h1>
+    <p class="lead mb-4">Нові та вживані автомобілі провідних марок. Обирайте, порівнюйте характеристики й ціни.</p>
+    <form method="get" asp-page="/Cars/Index" class="d-flex gap-2" style="max-width:520px">
+        <input name="search" class="form-control" placeholder="Марка, модель або колір" aria-label="Пошук" />
+        <button class="btn btn-warning" type="submit">Знайти</button>
+    </form>
+</section>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.CarCount</div>автомобілів</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.BrandCount</div>марок</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.AveragePrice.Uah()</div>середня ціна</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.NewCount</div>новинок</div></div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100 car-card"><div class="card-body">
+            <h2 class="h5">Автомобілі</h2>
+            <p class="small text-muted">Пошук, фільтри за маркою, пальним і ціною, сортування та експорт у CSV.</p>
+            <a asp-page="/Cars/Index" class="btn btn-primary btn-sm">Перейти</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card h-100 car-card"><div class="card-body">
+            <h2 class="h5">Марки</h2>
+            <p class="small text-muted">Довідник виробників і автомобілі кожної марки в салоні.</p>
+            <a asp-page="/Brands/Index" class="btn btn-primary btn-sm">Перейти</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card h-100 car-card"><div class="card-body">
+            <h2 class="h5">Порівняння</h2>
+            <p class="small text-muted">Порівняйте два автомобілі за ціною, роком, пробігом та іншими характеристиками.</p>
+            <a asp-page="/Compare/Index" class="btn btn-primary btn-sm">Перейти</a>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Новинки</h2>
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    @foreach (var c in Model.Newest)
+    {
+        <div class="col"><partial name="_CarCard" model="c" /></div>
+    }
+</div>

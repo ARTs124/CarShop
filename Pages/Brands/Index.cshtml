@@ -1,0 +1,51 @@
+@page
+@model CarShop.Pages.Brands.IndexModel
+@{
+    ViewData["Title"] = "Марки";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Марки автомобілів (@Model.Brands.Count)</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-page="Create" class="btn btn-primary">+ Додати марку</a>
+    }
+</div>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:480px">
+    <input asp-for="Search" class="form-control" placeholder="Назва або країна" aria-label="Пошук" />
+    <button class="btn btn-primary" type="submit">Знайти</button>
+</form>
+@if (Model.Brands.Count == 0)
+{
+    <div class="alert alert-light border">Записів немає.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr><th>Назва</th><th>Країна</th><th class="text-end">Рік заснування</th>
+                    <th class="text-end">Автомобілів</th><th class="text-end">Ціна від</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Brands)
+                {
+                    <tr>
+                        <td>@d.Name</td>
+                        <td>@d.Country</td>
+                        <td class="text-end">@d.FoundedYear</td>
+                        <td class="text-end">@d.CarCount</td>
+                        <td class="text-end">@(d.MinPrice?.Uah() ?? "—")</td>
+                        <td class="text-nowrap text-end">
+                            <a asp-page="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-page="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Змінити</a>
+                                <a asp-page="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

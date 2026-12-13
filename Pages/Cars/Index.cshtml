@@ -1,0 +1,119 @@
+@page
+@model CarShop.Pages.Cars.IndexModel
+@{
+    ViewData["Title"] = "Автомобілі";
+    bool cards = Model.View == "cards";
+    bool isAdmin = User.IsInRole("Admin");
+}
+@section Header {
+    <div class="container"><p class="text-muted small mb-2">Автосалон / Автомобілі</p></div>
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Автомобілі (@Model.Cars.TotalCount)</h1>
+    <div class="d-flex gap-2">
+        @if (isAdmin)
+        {
+            <a asp-page="Create" class="btn btn-primary">+ Додати</a>
+        }
+        <a class="btn btn-outline-success" asp-page-handler="Export" asp-all-route-data="@Model.Query.ToRouteData()">CSV</a>
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary @(cards ? "" : "active")" asp-all-route-data="@Model.Route()" asp-route-view="table">Таблиця</a>
+            <a class="btn btn-outline-secondary @(cards ? "active" : "")" asp-all-route-data="@Model.Route()" asp-route-view="cards">Картки</a>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="view" value="@Model.View" />
+    <input type="hidden" name="sort" value="@Model.Sort" />
+    <div class="col-12 col-md-3">
+        <input asp-for="Search" class="form-control" placeholder="Марка, модель або колір" aria-label="Пошук" />
+    </div>
+    <div class="col-6 col-md-2">
+        <select asp-for="BrandId" asp-items="Model.BrandOptions" class="form-select" aria-label="Марка">
+            <option value="">Усі марки</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select asp-for="FuelType" asp-items="@(new SelectList(Car.FuelTypes))" class="form-select" aria-label="Пальне">
+            <option value="">Усі види пального</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <input asp-for="MaxPrice" type="number" min="0" step="10000" class="form-control" placeholder="Ціна до, грн" aria-label="Максимальна ціна" />
+    </div>
+    <div class="col-6 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Знайти</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Скинути</a>
+    </div>
+</form>
+
+@if (Model.Cars.Count == 0)
+{
+    <div class="alert alert-light border">Записів немає. Змініть умови пошуку.</div>
+}
+else if (cards)
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+        @foreach (var c in Model.Cars)
+        {
+            <div class="col"><partial name="_CarCard" model="c" /></div>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th><a asp-all-route-data="@Model.Route(Model.SortFor("brand"))">Марка@(Model.SortIcon("brand"))</a></th>
+                    <th><a asp-all-route-data="@Model.Route(Model.SortFor("model"))">Модель@(Model.SortIcon("model"))</a></th>
+                    <th class="text-end"><a asp-all-route-data="@Model.Route(Model.SortFor("year"))">Рік@(Model.SortIcon("year"))</a></th>
+                    <th class="text-end"><a asp-all-route-data="@Model.Route(Model.SortFor("price"))">Ціна@(Model.SortIcon("price"))</a></th>
+                    <th>Колір</th>
+                    <th class="text-end"><a asp-all-route-data="@Model.Route(Model.SortFor("mileage"))">Пробіг, км@(Model.SortIcon("mileage"))</a></th>
+                    <th>Пальне</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Cars)
+                {
+                    <tr class="@(c.IsNew ? "row-new" : "")">
+                        <td><a asp-page="/Brands/Details" asp-route-id="@c.BrandId">@c.Brand?.Name</a></td>
+                        <td>
+                            @c.Model
+                            @if (c.IsNew)
+                            {
+                                <span class="badge text-bg-danger ms-1">Новинка</span>
+                            }
+                            @if (!c.IsAvailable)
+                            {
+                                <span class="badge text-bg-secondary ms-1">Продано</span>
+                            }
+                        </td>
+                        <td class="text-end">@c.Year</td>
+                        <td class="text-end price">@c.Price.Uah()</td>
+                        <td>@c.Color</td>
+                        <td class="text-end">@c.Mileage.ToString("#,0").Replace(",", " ")</td>
+                        <td>@c.FuelType</td>
+                        <td class="text-nowrap text-end">
+                            <a asp-page="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            @if (isAdmin)
+                            {
+                                <a asp-page="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Змінити</a>
+                                <a asp-page="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<p class="text-muted small text-center">
+    Показано @Model.Cars.Count з @Model.Cars.TotalCount; сторінка @Model.Cars.PageIndex з @Model.Cars.TotalPages.
+</p>
+<partial name="_Pager" model="(Model.Cars.PageIndex, Model.Cars.TotalPages, (Func<int, Dictionary<string, string>>)(p => Model.Route(null, p)))" />

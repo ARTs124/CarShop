@@ -1,0 +1,25 @@
+@page "{brand?}"
+@model CarShop.Pages.Brands.InfoModel
+@{
+    ViewData["Title"] = "Сторінка марки";
+}
+<h1 class="h3">Сторінка марки</h1>
+@if (string.IsNullOrWhiteSpace(Model.Name))
+{
+    <div class="alert alert-info">
+        Вкажіть назву марки в адресі, наприклад: <code>/Brands/Info/Toyota</code>
+    </div>
+}
+else
+{
+    <p class="lead">Інформація про: <strong>@Model.Name</strong></p>
+    @if (Model.Brand != null)
+    {
+        <p>Знайдено в каталозі: <a asp-page="Details" asp-route-id="@Model.Brand.Id">@Model.Brand.Name</a>
+            (автомобілів у салоні: @Model.Brand.Cars.Count)</p>
+    }
+    else
+    {
+        <p class="text-muted">Марки з такою назвою в каталозі немає.</p>
+    }
+}

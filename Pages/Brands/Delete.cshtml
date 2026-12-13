@@ -1,0 +1,17 @@
+@page "{id:int}"
+@model CarShop.Pages.Brands.DeleteModel
+@{
+    ViewData["Title"] = "Видалення марки";
+    var d = Model.Brand;
+}
+<h1 class="h3 text-danger">Видалити марку «@d.Name»?</h1>
+@if (d.Cars.Count > 0)
+{
+    <div class="alert alert-warning">
+        Марка має автомобілі в каталозі (@d.Cars.Count). Спочатку видаліть їх або змініть їм марку.
+    </div>
+}
+<form method="post" data-confirm="Видалити марку «@d.Name»?">
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-page="Index" class="btn btn-link">Скасувати</a>
+</form>
